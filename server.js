@@ -4,12 +4,16 @@ const path = require('path');
 
 const app = express();
 app.use(express.json());
+app.use(express.static('.')); // Статические файлы
 
 const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || 'qwerty123',
-    database: process.env.DB_NAME || 'progress_tracking'
+    database: process.env.DB_NAME || 'progress_tracking',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
 // Получить список всех студентов
@@ -21,7 +25,10 @@ app.get('/api/students', (req, res) => {
     ORDER BY sg.group_name, s.last_name
   `;
     db.query(sql, (err, rows) => {
-        if (err) return res.status(500).json({ error: 'DB error' });
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ error: 'DB error', details: err.message });
+        }
         res.json(rows);
     });
 });
@@ -37,7 +44,10 @@ app.get('/api/students/:id/grades', (req, res) => {
     ORDER BY g.grade_date DESC
   `;
     db.query(sql, [studentId], (err, rows) => {
-        if (err) return res.status(500).json({ error: 'DB error' });
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ error: 'DB error', details: err.message });
+        }
         res.json(rows);
     });
 });
@@ -50,16 +60,20 @@ app.post('/api/grades', (req, res) => {
     VALUES (?, ?, ?, ?, ?)
   `;
     db.query(sql, [student_id, subject_id, grade, assessment_type, grade_date], (err, result) => {
-        if (err) return res.status(500).json({ error: 'DB error' });
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ error: 'DB error', details: err.message });
+        }
         res.status(201).json({ grade_id: result.insertId });
     });
 });
 
+// Главная страница
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+    console.log(`Server is running on http://localhost:${PORT}`);
 });
