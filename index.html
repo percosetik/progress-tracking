@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система учета успеваемости</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .section {
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .section h2 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .endpoint {
+            background: #f5f5f5;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .endpoint-desc {
+            color: #666;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .status {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📚 Система учета текущей успеваемости</h1>
+        <p class="subtitle">Веб-приложение для управления оценками студентов</p>
+
+        <div class="status">✓ Сервер активен</div>
+
+        <div class="section">
+            <h2>📡 Доступные API маршруты</h2>
+
+            <div class="endpoint">
+                GET /api/students
+                <div class="endpoint-desc">Получить список всех студентов</div>
+            </div>
+
+            <div class="endpoint">
+                GET /api/students/:id/grades
+                <div class="endpoint-desc">Получить оценки конкретного студента (ID = 1, 2, 3...)</div>
+            </div>
+
+            <div class="endpoint">
+                POST /api/grades
+                <div class="endpoint-desc">Добавить новую оценку студенту</div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button onclick="loadStudents()">Показать студентов</button>
+            <button onclick="loadStudentGrades()">Оценки студента #1</button>
+        </div>
+
+        <div id="result"
+            style="margin-top: 20px; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 6px; display: none;">
+            <pre id="data" style="overflow-x: auto; font-size: 12px; color: #333;"></pre>
+        </div>
+    </div>
+
+    <script>
+        function loadStudents() {
+            fetch('/api/students')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('result').style.display = 'block';
+                    document.getElementById('data').textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(err => alert('Ошибка: ' + err));
+        }
+
+        function loadStudentGrades() {
+            fetch('/api/students/1/grades')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('result').style.display = 'block';
+                    document.getElementById('data').textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(err => alert('Ошибка: ' + err));
+        }
+    </script>
+</body>
+
+</html>
